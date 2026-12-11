@@ -222,7 +222,7 @@
         <span class="w-2 h-2 rounded-full bg-[#2D2936]"></span>
       </div>
       <div class="font-pixel text-[9px] sm:text-[10px] tracking-widest text-[#2D2936] opacity-80">
-        ★ VENEGOCHI-DELUXE ★
+        ★ VENEGOCHI ★
       </div>
       <div class="w-6 h-3 rounded-full border-2 border-[#2D2936] bg-[#F5EEDB]"></div>
     </div>
@@ -315,7 +315,7 @@
 
       <!-- 3. BARRA INFERIOR DE ICONOS TIPO TAMAGOTCHI / VIRTUAL PET -->
       <nav aria-label="Menú principal mascota virtual" class="mt-3 pt-2.5 border-t-2 border-[#2D2936]">
-        <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5">
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
 
           <!-- Icono 1: Notas & Escritos -->
           <button onclick="openModal('modal-notes')" class="pixel-btn bg-[#F5EEDB] hover:bg-[#F7D97E] p-1.5 sm:p-2 flex flex-col items-center justify-center gap-1">
@@ -336,15 +336,7 @@
             <span class="font-pixel text-[7px] sm:text-[8px] tracking-tighter">FOTOS</span>
           </button>
 
-          <!-- Icono 3: Cupón / Sorpresa Especial -->
-          <button onclick="openModal('modal-coupon')" class="pixel-btn bg-[#F5EEDB] hover:bg-[#F28B9C] p-1.5 sm:p-2 flex flex-col items-center justify-center gap-1">
-            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-[#2D2936]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="3" y="8" width="18" height="13" rx="1.5" fill="#F28B9C"></rect>
-              <path d="M12 8v13M3 12h18"></path>
-              <path d="M12 8c-2-3-5-3-5 0s5 0 5 0zm0 0c2-3 5-3 5 0s-5 0-5 0z"></path>
-            </svg>
-            <span class="font-pixel text-[7px] sm:text-[8px] tracking-tighter">REGALO</span>
-          </button>
+          
 
           <!-- Icono 4: Mimos / Medidor de Amor -->
           <button onclick="openModal('modal-secret')" class="pixel-btn bg-[#F5EEDB] hover:bg-[#98D1B8] p-1.5 sm:p-2 flex flex-col items-center justify-center gap-1">
@@ -479,7 +471,7 @@
       <div class="bg-[#F28B9C] border-b-4 border-[#2D2936] px-3 py-2 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span>🎁</span>
-          <h2 class="font-pixel text-[10px] sm:text-xs text-[#2D2936]">CUPÓN SORPRESA.EXE</h2>
+          <h2 class="font-pixel text-[10px] sm:text-xs text-[#2D2936]">CUPÓN.EXE</h2>
         </div>
         <button onclick="closeModal('modal-coupon')" class="pixel-btn bg-[#F5EEDB] px-2 py-0.5 font-pixel text-[10px]">X</button>
       </div>
@@ -487,9 +479,9 @@
       <!-- Boleto interactivo -->
       <div class="p-4 sm:p-5 text-center space-y-4">
         <div class="bg-[#F5EEDB] border-4 border-dashed border-[#2D2936] rounded-2xl p-4 relative shadow-[4px_4px_0_#2D2936]">
-          <div class="font-pixel text-[9px] text-[#8F7DB3] mb-1">★ TICKET DORADO VÁLIDO POR ★</div>
-          <h3 id="coupon-title-display" contenteditable="true" onblur="saveCouponText()" class="font-pixel text-xs sm:text-sm text-[#D6687B] my-2 outline-none focus:bg-[#F7D97E] rounded px-1">CENA ROMÁNTICA + MARATÓN DE PELIS</h3>
-          <p id="coupon-desc-display" contenteditable="true" onblur="saveCouponText()" class="font-vt text-xl text-[#2D2936] outline-none focus:bg-[#F7D97E] rounded px-1">Incluye abrazos ilimitados, tu comida favorita y cero excusas. ¡Válido cuando tú quieras!</p>
+          <div class="font-pixel text-[9px] text-[#8F7DB3] mb-1">★ FELICIDADES PEGASTE EL PARLAY Y TIENES UN CUPÓN UNICO ★</div>
+          <h3 id="coupon-title-display" contenteditable="true" onblur="saveCouponText()" class="font-pixel text-xs sm:text-sm text-[#D6687B] my-2 outline-none focus:bg-[#F7D97E] rounded px-1">UN DIA COMPLETO DONDE HAREMOS ACTIVIDADES A TU GUSTO</h3>
+          <p id="coupon-desc-display" contenteditable="true" onblur="saveCouponText()" class="font-vt text-xl text-[#2D2936] outline-none focus:bg-[#F7D97E] rounded px-1">Puede ser virtual o en persona, ver algun anime</p>
 
           <div class="mt-3 pt-2 border-t-2 border-[#2D2936]/20 flex justify-between items-center font-pixel text-[8px] text-[#2D2936]/70">
             <span>NO. 000999</span>
@@ -510,13 +502,13 @@
       <div class="bg-[#98D1B8] border-b-4 border-[#2D2936] px-3 py-2 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span>💖</span>
-          <h2 class="font-pixel text-[10px] sm:text-xs text-[#2D2936]">MEDIDOR DE CARIÑO</h2>
+          <h2 class="font-pixel text-[10px] sm:text-xs text-[#2D2936]">AMORMETRO</h2>
         </div>
         <button onclick="closeModal('modal-secret')" class="pixel-btn bg-[#F28B9C] px-2 py-0.5 font-pixel text-[10px]">X</button>
       </div>
 
       <div class="p-4 sm:p-5 text-center space-y-4">
-        <p class="font-vt text-xl sm:text-2xl">¡Toca el corazón para llenar el medidor y desbloquear un mensaje secreto!</p>
+        <p class="font-vt text-xl sm:text-2xl">si quieres puedes tocar unas poquitas veces el corazón</p>
 
         <button onclick="boostLoveMeter()" class="mx-auto w-24 h-24 rounded-2xl bg-[#F28B9C] border-4 border-[#2D2936] shadow-[5px_5px_0_#2D2936] active:translate-y-1 flex items-center justify-center text-5xl hover:scale-105 transition-transform">
           ❤️
@@ -864,8 +856,8 @@ document.getElementById('hud-days').textContent = `Dia ${diaActual}/9999+ ★`;
       document.getElementById('hero-caption').textContent = currentPhoto.caption;
 
       // Cupón
-      document.getElementById('coupon-title-display').textContent = appState.couponTitle;
-      document.getElementById('coupon-desc-display').textContent = appState.couponDesc;
+      //document.getElementById('coupon-title-display').textContent = appState.couponTitle; 
+      //document.getElementById('coupon-desc-display').textContent = appState.couponDesc;
       const badge = document.getElementById('coupon-status-badge');
       const btnRedeem = document.getElementById('btn-redeem-coupon');
       if (appState.couponRedeemed) {
@@ -1040,7 +1032,7 @@ document.getElementById('hud-days').textContent = `Dia ${diaActual}/9999+ ★`;
         id: newId,
         title: `NOTA #${appState.notes.length + 1} ♥`,
         date: "NEW ★",
-        body: "Escribe aquí otro recuerdo o razón por la que te quiero..."
+        body: "Escribe otra notita gay"
       });
       appState.activeNoteId = newId;
       playMelody([{ f: 587, d: 0.07 }, { f: 880, d: 0.1 }]);
@@ -1194,7 +1186,7 @@ document.getElementById('hud-days').textContent = `Dia ${diaActual}/9999+ ★`;
     }
 
     function boostLoveMeter() {
-      appState.loveMeter = Math.min(100, appState.loveMeter + 2);
+      appState.loveMeter = Math.min(100, appState.loveMeter + 1);
       playBeep(400 + appState.loveMeter * 5, 0.09);
       updateLoveMeterUI();
       persistState();
