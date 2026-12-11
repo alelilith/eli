@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Y2K Virtual Pet LCD - Edición Especial</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías Retro Pixel & Monoespaciadas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cream: #F5EEDB;
+      --cream-dark: #E8DEC3;
+      --lavender: #B8A8D8;
+      --lavender-dark: #8F7DB3;
+      --pink: #F28B9C;
+      --pink-dark: #D6687B;
+      --mint: #98D1B8;
+      --mint-dark: #68A88D;
+      --ink: #2D2936;
+      --yellow: #F7D97E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--lavender);
+      background-image:
+        radial-gradient(rgba(45, 41, 54, 0.14) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(255, 255, 255, 0.25) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      font-family: 'VT323', monospace;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-vt {
+      font-family: 'VT323', monospace;
+    }
+
+    /* Cuadrícula LCD Dot-Matrix */
+    .lcd-screen {
+      background-color: var(--cream);
+      background-image:
+        linear-gradient(to right, rgba(45, 41, 54, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(45, 41, 54, 0.055) 1px, transparent 1px);
+      background-size: 4px 4px;
+      box-shadow:
+        inset 0 4px 10px rgba(45, 41, 54, 0.14),
+        inset 0 -2px 6px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Bordes y sombras estilo Pixel Retro */
+    .pixel-box {
+      border: 4px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+
+    .pixel-box-sm {
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .pixel-btn {
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pixel-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Carcasa Y2K */
+    .console-shell {
+      background: linear-gradient(145deg, #cbbbe8 0%, #B8A8D8 55%, #a390c9 100%);
+      border: 4px solid var(--ink);
+      border-radius: 28px;
+      box-shadow:
+        0 14px 0 var(--ink),
+        0 20px 35px rgba(45, 41, 54, 0.35),
+        inset 0 4px 8px rgba(255, 255, 255, 0.55);
+    }
+
+    /* Animaciones suaves */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85) translateY(12px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    .animate-float-delay {
+      animation: floatSlow 3.8s ease-in-out 1.1s infinite;
+    }
+
+    .animate-heart {
+      animation: pulseHeart 1.4s ease-in-out infinite;
+    }
+
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    /* Scrollbar personalizada retro */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--cream-dark);
+      border-radius: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--ink);
+      border-radius: 6px;
+    }
+
+    /* Efecto marco LCD para fotos */
+    .lcd-photo-frame {
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      background: #dfd6be;
+    }
+    .lcd-photo-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(45, 41, 54, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(45, 41, 54, 0.08) 1px, transparent 1px);
+      background-size: 3px 3px;
+      pointer-events: none;
+    }
+
+    /* Canvas confeti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4 md:p-6">
+
+  <!-- Lienzo de Confeti Pixelado -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Barra superior rápida (Controles de sonido y modo edición / exportar) -->
+  <div class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-3 h-3 rounded-full bg-[#98D1B8] border-2 border-[#2D2936]"></span>
+      <span class="font-pixel text-[10px] sm:text-xs text-[#2D2936] tracking-tight">Y2K-PET OS v2.0</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-sound" onclick="toggleSound()" class="pixel-btn bg-[#F5EEDB] hover:bg-[#F7D97E] px-2.5 py-1.5 flex items-center gap-1.5 text-sm sm:text-base font-bold" title="Activar/Silenciar sonido retro">
+        <span id="sound-icon">🔊</span>
+        <span class="hidden sm:inline font-pixel text-[9px]">SONIDO</span>
+      </button>
+
+      <button id="btn-celebrate" onclick="triggerConfettiBurst()" class="pixel-btn bg-[#F28B9C] hover:bg-[#f59ead] px-2.5 py-1.5 flex items-center gap-1.5 text-sm sm:text-base font-bold">
+        <span>🎉</span>
+        <span class="font-pixel text-[9px]">CELEBRAR</span>
+      </button>
+
+      <button id="btn-open-editor" onclick="openModal('modal-editor')" class="pixel-btn bg-[#98D1B8] hover:bg-[#addcc7] px-2.5 py-1.5 flex items-center gap-1.5 text-sm sm:text-base font-bold">
+        <span>✏️</span>
+        <span class="font-pixel text-[9px]">PERSONALIZAR</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- CARCASA PRINCIPAL TIPO MASCOTA VIRTUAL Y2K -->
+  <main class="console-shell w-full max-w-2xl p-3 sm:p-5 relative">
+
+    <!-- Detalle superior de carcasa (Altavoz + Llavero) -->
+    <div class="flex items-center justify-between mb-2.5 px-2">
+      <div class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-[#2D2936]"></span>
+        <span class="w-2 h-2 rounded-full bg-[#2D2936]"></span>
+        <span class="w-2 h-2 rounded-full bg-[#2D2936]"></span>
+      </div>
+      <div class="font-pixel text-[9px] sm:text-[10px] tracking-widest text-[#2D2936] opacity-80">
+        ★ LOVE-GOTCHI DELUXE ★
+      </div>
+      <div class="w-6 h-3 rounded-full border-2 border-[#2D2936] bg-[#F5EEDB]"></div>
+    </div>
+
+    <!-- PANTALLA LCD INTERACTIVA -->
+    <section class="lcd-screen pixel-box p-3 sm:p-4 relative overflow-hidden">
+
+      <!-- 1. CABECERA HUD TIPO MASCOTA VIRTUAL -->
+      <header class="border-b-2 border-dashed border-[#2D2936]/40 pb-2.5 mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Batería + Corazones -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Icono Batería Pixel -->
+            <div class="flex items-center" title="Batería de amor al 100%">
+              <div class="border-2 border-[#2D2936] rounded-[3px] p-0.5 flex gap-0.5 bg-[#F5EEDB]">
+                <span class="w-1.5 h-2.5 bg-[#2D2936] block"></span>
+                <span class="w-1.5 h-2.5 bg-[#2D2936] block"></span>
+                <span class="w-1.5 h-2.5 bg-[#2D2936] block"></span>
+              </div>
+              <div class="w-1 h-2 bg-[#2D2936] rounded-r-[2px]"></div>
+            </div>
+
+            <!-- Corazones de amor animados -->
+            <div class="flex items-center gap-1" id="hud-hearts">
+              <button onclick="petAction('heart')" class="animate-heart text-[#F28B9C] hover:scale-125 transition-transform focus:outline-none" title="Enviar amor">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M2 3h3v1h2v1h2V4h2V3h3v1h1v4h-1v2h-2v2h-2v2H9v1H7v-1H5v-2H3v-2H1V8H0V4h1V3h1z"/>
+                </svg>
+              </button>
+              <button onclick="petAction('heart')" class="animate-heart text-[#F28B9C] hover:scale-125 transition-transform focus:outline-none" style="animation-delay: 0.2s" title="Enviar amor">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M2 3h3v1h2v1h2V4h2V3h3v1h1v4h-1v2h-2v2h-2v2H9v1H7v-1H5v-2H3v-2H1V8H0V4h1V3h1z"/>
+                </svg>
+              </button>
+              <button onclick="petAction('heart')" class="animate-heart text-[#F28B9C] hover:scale-125 transition-transform focus:outline-none" style="animation-delay: 0.4s" title="Enviar amor">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M2 3h3v1h2v1h2V4h2V3h3v1h1v4h-1v2h-2v2h-2v2H9v1H7v-1H5v-2H3v-2H1V8H0V4h1V3h1z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Reloj & Días juntos -->
+          <div class="text-right">
+            <div id="hud-clock" class="font-pixel text-xs sm:text-sm text-[#2D2936]">12:34 PM</div>
+            <div id="hud-days" class="font-pixel text-[9px] text-[#8F7DB3] mt-0.5">DAY 365+ ★</div>
+          </div>
+        </div>
+
+        <!-- Sub-fila HUD: Nivel + Estado + Título Editable -->
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 bg-[#E8DEC3]/75 px-2.5 py-1.5 rounded-lg border-2 border-[#2D2936]">
+          <div class="flex items-center gap-2">
+            <span id="hud-level" class="font-pixel text-[9px] sm:text-[10px] bg-[#98D1B8] border border-[#2D2936] px-1.5 py-0.5 rounded">LV 99</span>
+            <span id="hud-status" class="font-pixel text-[9px] sm:text-[10px] text-[#D6687B]">HAPPY! ^_^</span>
+          </div>
+          <div id="main-title-display"
+               contenteditable="true"
+               onblur="saveInlineTitle(this)"
+               title="Haz clic para editar el título directamente"
+               class="font-pixel text-[10px] sm:text-xs text-[#2D2936] outline-none focus:bg-[#F7D97E] px-1.5 py-0.5 rounded cursor-text text-right flex-1 min-w-[160px]">
+            ¡FELIZ ANIVERSARIO! ♥
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. ESCENA CENTRAL INTERACTIVA -->
+      <div class="relative py-2 px-1 sm:px-3">
+
+        <!-- Elementos Flotantes Clicables (Izquierda) -->
+        <button onclick="openModal('modal-notes')" class="animate-float absolute -left-1 sm:left-1 top-2 z-20 pixel-box-sm bg-[#F7D97E] p-1.5 sm:p-2 hover:scale-110 transition-transform" title="Abrir Cartas y Escritos">
+          <span class="text-lg sm:text-xl block leading-none">💌</span>
+        </button>
+
+        <button onclick="petAction('star')" class="animate-float-delay absolute -left-1 sm:left-2 bottom-10 z-20 pixel-box-sm bg-[#98D1B8] p-1.5 sm:p-2 hover:scale-110 transition-transform" title="Destello de suerte">
+          <span class="text-lg sm:text-xl block leading-none">✨</span>
+        </button>
+
+        <!-- Elementos Flotantes Clicables (Derecha) -->
+        <button onclick="openModal('modal-gallery')" class="animate-float-delay absolute -right-1 sm:right-1 top-3 z-20 pixel-box-sm bg-[#B8A8D8] p-1.5 sm:p-2 hover:scale-110 transition-transform" title="Ver Galería de Fotos">
+          <span class="text-lg sm:text-xl block leading-none">📸</span>
+        </button>
+
+        <button onclick="openModal('modal-coupon')" class="animate-float absolute -right-1 sm:right-2 bottom-10 z-20 pixel-box-sm bg-[#F28B9C] p-1.5 sm:p-2 hover:scale-110 transition-transform" title="¡Regalo Sorpresa!">
+          <span class="text-lg sm:text-xl block leading-none">🎁</span>
+        </button>
+
+        <!-- Marco Principal de Foto / Recuerdo Destacado -->
+        <div class="max-w-md mx-auto">
+          <!-- Globito de diálogo estilo mascota virtual -->
+          <div class="flex justify-center mb-2">
+            <div id="speech-bubble" onclick="cycleSpeechBubble()" class="cursor-pointer bg-[#F5EEDB] border-2 border-[#2D2936] rounded-xl px-3 py-1 shadow-[2px_2px_0_#2D2936] relative hover:bg-[#F7D97E] transition-colors">
+              <p id="speech-text" class="font-pixel text-[9px] sm:text-[10px] text-center text-[#2D2936]">
+                ¡TE QUIERO INFINITO! ^_^
+              </p>
+              <div class="w-2.5 h-2.5 bg-[#F5EEDB] border-r-2 border-b-2 border-[#2D2936] rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2"></div>
+            </div>
+          </div>
+
+          <!-- Visor Central LCD -->
+          <div class="lcd-photo-frame aspect-[4/3] w-full max-h-[270px] sm:max-h-[300px] mx-auto shadow-[4px_4px_0_#2D2936] group relative">
+            <img id="hero-photo"
+                 src=""
+                 alt="Nuestro recuerdo favorito"
+                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+
+            <!-- Etiqueta inferior sobre la foto -->
+            <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 bg-[#F5EEDB]/95 border-2 border-[#2D2936] rounded-lg px-2.5 py-1 z-10">
+              <span id="hero-caption" class="font-vt text-base sm:text-lg font-bold truncate text-[#2D2936]">
+                Nuestro momento favorito ♥
+              </span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="prevHeroPhoto()" class="px-1.5 py-0.5 bg-[#E8DEC3] hover:bg-[#F7D97E] border border-[#2D2936] rounded font-pixel text-[8px]" title="Foto anterior">◀</button>
+                <button onclick="nextHeroPhoto()" class="px-1.5 py-0.5 bg-[#E8DEC3] hover:bg-[#F7D97E] border border-[#2D2936] rounded font-pixel text-[8px]" title="Siguiente foto">▶</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dedicatoria corta debajo del visor -->
+          <div class="mt-2.5 text-center bg-[#F5EEDB] border-2 border-[#2D2936] rounded-xl px-3 py-1.5">
+            <p id="subtitle-display"
+               contenteditable="true"
+               onblur="saveInlineSubtitle(this)"
+               title="Haz clic para editar esta dedicatoria"
+               class="font-vt text-lg sm:text-xl leading-tight text-[#2D2936] outline-none focus:bg-[#F7D97E] rounded px-1">
+              Toca los íconos de abajo para abrir tus cartitas, recuerdos y sorpresa especial ✨
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. BARRA INFERIOR DE ICONOS TIPO TAMAGOTCHI / VIRTUAL PET -->
+      <nav aria-label="Menú principal mascota virtual" class="mt-3 pt-2.5 border-t-2 border-[#2D2936]">
+        <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+
+          <!-- Icono 1: Notas & Escritos -->
+          <button onclick="openModal('modal-notes')" class="pixel-btn bg-[#F5EEDB] hover:bg-[#F7D97E] p-1.5 sm:p-2 flex flex-col items-center justify-center gap-1">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-[#2D2936]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="5" width="18" height="14" rx="2" fill="#F7D97E"/>
+              <path d="M3 7l9 6 9-6"/>
+            </svg>
+            <span class="font-pixel text-[7px] sm:text-[8px] tracking-tighter">NOTAS</span>
+          </button>
+
+          <!-- Icono 2: Galería de Recuerdos -->
+          <button onclick="openModal('modal-gallery')" class="pixel-btn bg-[#F5EEDB] hover:bg-[#B8A8D8] p-1.5 sm:p-2 flex flex-col items-center justify-center gap-1">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-[#2D2936]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="6" width="18" height="13" rx="2" fill="#B8A8D8"/>
+              <circle cx="12" cy="12.5" r="3.2" fill="#F5EEDB"/>
+              <path d="M8 6l1.5-2h5L16 6"/>
+            </svg>
+            <span class="font-pixel text-[7px] sm:text-[8px] tracking-tighter">FOTOS</span>
+          </button>
+
+          <!-- Icono 3: Cupón / Sorpresa Especial -->
+          <button onclick="openModal('modal-coupon')" class="pixel-btn bg-[#F5EEDB] hover:bg-[#F28B9C] p-1.5 sm:p-2 flex flex-col items-center justify-center gap-1">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-[#2D2936]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="8" width="18" height="13" rx="1.5" fill="#F28B9C"/>
+              <path d="M12 8v13M3 12h18"/>
+              <path d="M12 8c-2-3-5-3-5 0s5 0 5 0zm0 0c2-3 5-3 5 0s-5 0-5 0z"/>
+            </svg>
+            <span class="font-pixel text-[7px] sm:text-[8px] tracking-tighter">REGALO</span>
+          </button>
+
+          <!-- Icono 4: Mimos / Medidor de Amor -->
+          <button onclick="openModal('modal-secret')" class="pixel-btn bg-[#F5EEDB] hover:bg-[#98D1B8] p-1.5 sm:p-2 flex flex-col items-center justify-center gap-1">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-[#2D2936]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 21s-7-4.5-9-9.5C1.5 7.8 4.2 4.5 7.8 4.5c2 0 3.4 1 4.2 2.2.8-1.2 2.2-2.2 4.2-2.2 3.6 0 6.3 3.3 4.8 7-2 5-9 9.5-9 9.5z" fill="#98D1B8"/>
+            </svg>
+            <span class="font-pixel text-[7px] sm:text-[8px] tracking-tighter">SECRETO</span>
+          </button>
+
+          <!-- Icono 5: Personalizar & Guardar -->
+          <button onclick="openModal('modal-editor')" class="pixel-btn bg-[#F5EEDB] hover:bg-[#F7D97E] p-1.5 sm:p-2 flex flex-col items-center justify-center gap-1">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7 text-[#2D2936]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="3" fill="#F7D97E"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            <span class="font-pixel text-[7px] sm:text-[8px] tracking-tighter">EDITAR</span>
+          </button>
+
+        </div>
+      </nav>
+
+    </section>
+
+    <!-- Botones físicos decorativos/interactivos inferiores de la consola -->
+    <div class="mt-4 flex items-center justify-center gap-6 sm:gap-10">
+      <button onclick="prevHeroPhoto(); playBeep(520, 0.07);" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F28B9C] border-4 border-[#2D2936] shadow-[0_4px_0_#2D2936] active:translate-y-1 active:shadow-[0_1px_0_#2D2936] flex items-center justify-center font-pixel text-xs text-[#2D2936]" title="Botón A: Anterior">A</button>
+      <button onclick="triggerConfettiBurst(); cycleSpeechBubble();" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#F7D97E] border-4 border-[#2D2936] shadow-[0_4px_0_#2D2936] active:translate-y-1 active:shadow-[0_1px_0_#2D2936] flex items-center justify-center font-pixel text-xs text-[#2D2936] translate-y-1" title="Botón B: ¡Sorpresa!">♥</button>
+      <button onclick="nextHeroPhoto(); playBeep(660, 0.07);" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#98D1B8] border-4 border-[#2D2936] shadow-[0_4px_0_#2D2936] active:translate-y-1 active:shadow-[0_1px_0_#2D2936] flex items-center justify-center font-pixel text-xs text-[#2D2936]" title="Botón C: Siguiente">C</button>
+    </div>
+
+  </main>
+
+  <!-- Toast de notificación retro -->
+  <div id="retro-toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] hidden">
+    <div class="pixel-box-sm bg-[#F7D97E] px-4 py-2 font-pixel text-[10px] sm:text-xs text-[#2D2936] flex items-center gap-2">
+      <span>★</span>
+      <span id="toast-message">¡Guardado!</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- POP-UP 1: NOTAS & ESCRITOS                                            -->
+  <!-- ===================================================================== -->
+  <div id="modal-notes" class="fixed inset-0 bg-[#2D2936]/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="lcd-screen pixel-box w-full max-w-xl max-h-[88vh] flex flex-col animate-pop overflow-hidden">
+      <!-- Barra de ventana Y2K -->
+      <div class="bg-[#F7D97E] border-b-4 border-[#2D2936] px-3 py-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>💌</span>
+          <h2 class="font-pixel text-[10px] sm:text-xs text-[#2D2936]">NOTAS & ESCRITOS.TXT</h2>
+        </div>
+        <button onclick="closeModal('modal-notes')" class="pixel-btn bg-[#F28B9C] px-2 py-0.5 font-pixel text-[10px]">X</button>
+      </div>
+
+      <!-- Contenido -->
+      <div class="p-3 sm:p-4 overflow-y-auto flex-1 space-y-3">
+        <!-- Selector de pestañas de notas -->
+        <div id="notes-tabs" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Carta activa -->
+        <div class="bg-[#F5EEDB] border-3 border-[#2D2936] rounded-xl p-3.5 shadow-[4px_4px_0_#2D2936]">
+          <div class="flex items-center justify-between border-b-2 border-dashed border-[#2D2936]/30 pb-2 mb-2.5">
+            <input id="active-note-title"
+                   type="text"
+                   onchange="updateActiveNote()"
+                   class="font-pixel text-[10px] sm:text-xs bg-transparent border-none outline-none w-full text-[#D6687B]"
+                   placeholder="Título de la nota..." />
+            <span id="active-note-date" class="font-pixel text-[8px] text-[#8F7DB3] shrink-0 ml-2">DAY 01</span>
+          </div>
+
+          <textarea id="active-note-body"
+                    rows="6"
+                    onchange="updateActiveNote()"
+                    class="w-full bg-transparent font-vt text-xl sm:text-2xl leading-snug text-[#2D2936] outline-none resize-none"
+                    placeholder="Escribe aquí tu dedicatoria especial..."></textarea>
+
+          <div class="mt-2 pt-2 border-t border-[#2D2936]/20 flex items-center justify-between text-sm">
+            <span class="text-[#8F7DB3] font-bold">✎ Puedes editar el texto directamente</span>
+            <button onclick="deleteActiveNote()" class="text-[#D6687B] hover:underline font-bold">Eliminar nota</button>
+          </div>
+        </div>
+
+        <!-- Añadir nueva nota -->
+        <div class="flex justify-between items-center pt-1">
+          <button onclick="addNewNote()" class="pixel-btn bg-[#98D1B8] px-3 py-1.5 font-pixel text-[9px] sm:text-[10px] flex items-center gap-1.5">
+            <span>+</span> NUEVA NOTITA
+          </button>
+          <button onclick="triggerConfettiBurst(); showToast('¡Carta enviada al corazón! ♥')" class="pixel-btn bg-[#F28B9C] px-3 py-1.5 font-pixel text-[9px] sm:text-[10px]">
+            ENVIAR BESO ♥
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- POP-UP 2: GALERÍA DE RECUERDOS                                        -->
+  <!-- ===================================================================== -->
+  <div id="modal-gallery" class="fixed inset-0 bg-[#2D2936]/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="lcd-screen pixel-box w-full max-w-2xl max-h-[88vh] flex flex-col animate-pop overflow-hidden">
+      <!-- Barra de ventana Y2K -->
+      <div class="bg-[#B8A8D8] border-b-4 border-[#2D2936] px-3 py-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>📸</span>
+          <h2 class="font-pixel text-[10px] sm:text-xs text-[#2D2936]">GALERÍA DE RECUERDOS</h2>
+        </div>
+        <button onclick="closeModal('modal-gallery')" class="pixel-btn bg-[#F28B9C] px-2 py-0.5 font-pixel text-[10px]">X</button>
+      </div>
+
+      <!-- Contenido -->
+      <div class="p-3 sm:p-4 overflow-y-auto flex-1 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#E8DEC3] p-2.5 rounded-xl border-2 border-[#2D2936]">
+          <p class="font-vt text-lg sm:text-xl leading-tight">
+            Sube tus fotos favoritas o edita sus pies de foto:
+          </p>
+          <label class="pixel-btn bg-[#98D1B8] px-3 py-1.5 font-pixel text-[9px] sm:text-[10px] cursor-pointer inline-flex items-center gap-1.5">
+            <span>+ SUBIR FOTOS</span>
+            <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(event)" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Grid de fotos -->
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- POP-UP 3: CUPÓN / SORPRESA ESPECIAL                                   -->
+  <!-- ===================================================================== -->
+  <div id="modal-coupon" class="fixed inset-0 bg-[#2D2936]/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="lcd-screen pixel-box w-full max-w-md flex flex-col animate-pop overflow-hidden">
+      <!-- Barra de ventana Y2K -->
+      <div class="bg-[#F28B9C] border-b-4 border-[#2D2936] px-3 py-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>🎁</span>
+          <h2 class="font-pixel text-[10px] sm:text-xs text-[#2D2936]">CUPÓN SORPRESA.EXE</h2>
+        </div>
+        <button onclick="closeModal('modal-coupon')" class="pixel-btn bg-[#F5EEDB] px-2 py-0.5 font-pixel text-[10px]">X</button>
+      </div>
+
+      <!-- Boleto interactivo -->
+      <div class="p-4 sm:p-5 text-center space-y-4">
+        <div class="bg-[#F5EEDB] border-4 border-dashed border-[#2D2936] rounded-2xl p-4 relative shadow-[4px_4px_0_#2D2936]">
+          <div class="font-pixel text-[9px] text-[#8F7DB3] mb-1">★ TICKET DORADO VÁLIDO POR ★</div>
+          <h3 id="coupon-title-display"
+              contenteditable="true"
+              onblur="saveCouponText()"
+              class="font-pixel text-xs sm:text-sm text-[#D6687B] my-2 outline-none focus:bg-[#F7D97E] rounded px-1">
+            CENA ROMÁNTICA + MARATÓN DE PELIS
+          </h3>
+          <p id="coupon-desc-display"
+             contenteditable="true"
+             onblur="saveCouponText()"
+             class="font-vt text-xl text-[#2D2936] outline-none focus:bg-[#F7D97E] rounded px-1">
+            Incluye abrazos ilimitados, tu comida favorita y cero excusas. ¡Válido cuando tú quieras!
+          </p>
+
+          <div class="mt-3 pt-2 border-t-2 border-[#2D2936]/20 flex justify-between items-center font-pixel text-[8px] text-[#2D2936]/70">
+            <span>NO. 000999</span>
+            <span id="coupon-status-badge" class="text-[#68A88D]">DISPONIBLE</span>
+          </div>
+        </div>
+
+        <button id="btn-redeem-coupon" onclick="redeemCoupon()" class="pixel-btn w-full bg-[#F7D97E] hover:bg-[#ffe494] py-3 font-pixel text-xs text-[#2D2936]">
+          ✨ CANJEAR CUPÓN AHORA ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- POP-UP 4: MENSAJE SECRETO / MEDIDOR DE AMOR                           -->
+  <!-- ===================================================================== -->
+  <div id="modal-secret" class="fixed inset-0 bg-[#2D2936]/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="lcd-screen pixel-box w-full max-w-md flex flex-col animate-pop overflow-hidden">
+      <div class="bg-[#98D1B8] border-b-4 border-[#2D2936] px-3 py-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>💖</span>
+          <h2 class="font-pixel text-[10px] sm:text-xs text-[#2D2936]">MEDIDOR DE CARIÑO</h2>
+        </div>
+        <button onclick="closeModal('modal-secret')" class="pixel-btn bg-[#F28B9C] px-2 py-0.5 font-pixel text-[10px]">X</button>
+      </div>
+
+      <div class="p-4 sm:p-5 text-center space-y-4">
+        <p class="font-vt text-xl sm:text-2xl">¡Toca el corazón para llenar el medidor y desbloquear un mensaje secreto!</p>
+
+        <button onclick="boostLoveMeter()" class="mx-auto w-24 h-24 rounded-2xl bg-[#F28B9C] border-4 border-[#2D2936] shadow-[5px_5px_0_#2D2936] active:translate-y-1 flex items-center justify-center text-5xl hover:scale-105 transition-transform">
+          ❤️
+        </button>
+
+        <!-- Barra de progreso -->
+        <div class="w-full h-7 bg-[#E8DEC3] border-3 border-[#2D2936] rounded-xl p-1 overflow-hidden">
+          <div id="love-meter-bar" class="h-full bg-[#F28B9C] rounded-md transition-all duration-200 flex items-center justify-end pr-2 font-pixel text-[8px]" style="width: 40%;">
+            40%
+          </div>
+        </div>
+
+        <div id="secret-message-box" class="hidden bg-[#F7D97E] border-3 border-[#2D2936] rounded-xl p-3 animate-pop">
+          <div class="font-pixel text-[9px] text-[#D6687B] mb-1">★ MENSAJE DESBLOQUEADO ★</div>
+          <p id="secret-text-display"
+             contenteditable="true"
+             onblur="saveSecretText()"
+             class="font-vt text-xl sm:text-2xl text-[#2D2936] outline-none">
+            Eres mi persona favorita en todo el universo. Gracias por cada risa, cada locura y cada momento juntos. ♥
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- POP-UP 5: MODO PERSONALIZAR & EXPORTAR HTML                           -->
+  <!-- ===================================================================== -->
+  <div id="modal-editor" class="fixed inset-0 bg-[#2D2936]/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-3 sm:p-5">
+    <div class="lcd-screen pixel-box w-full max-w-xl max-h-[90vh] flex flex-col animate-pop overflow-hidden">
+      <div class="bg-[#F7D97E] border-b-4 border-[#2D2936] px-3 py-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span>⚙️</span>
+          <h2 class="font-pixel text-[10px] sm:text-xs text-[#2D2936]">PERSONALIZAR & EXPORTAR</h2>
+        </div>
+        <button onclick="closeModal('modal-editor')" class="pixel-btn bg-[#F28B9C] px-2 py-0.5 font-pixel text-[10px]">X</button>
+      </div>
+
+      <div class="p-3.5 sm:p-4 overflow-y-auto flex-1 space-y-3.5 font-vt text-lg sm:text-xl">
+        <div class="bg-[#E8DEC3] border-2 border-[#2D2936] rounded-xl p-3 space-y-2.5">
+          <h3 class="font-pixel text-[10px] text-[#2D2936]">1. DATOS PRINCIPALES</h3>
+
+          <div>
+            <label class="block font-bold text-base">Título de celebración:</label>
+            <input id="edit-title" type="text" class="w-full bg-[#F5EEDB] border-2 border-[#2D2936] rounded-lg px-2.5 py-1 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-base">Nivel / Etiqueta HUD:</label>
+              <input id="edit-level" type="text" class="w-full bg-[#F5EEDB] border-2 border-[#2D2936] rounded-lg px-2.5 py-1 outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-base">Contador (ej. DAY 365):</label>
+              <input id="edit-days" type="text" class="w-full bg-[#F5EEDB] border-2 border-[#2D2936] rounded-lg px-2.5 py-1 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-base">Frase en globito superior:</label>
+            <input id="edit-speech" type="text" class="w-full bg-[#F5EEDB] border-2 border-[#2D2936] rounded-lg px-2.5 py-1 outline-none" />
+          </div>
+
+          <div>
+            <label class="block font-bold text-base">Dedicatoria inferior:</label>
+            <input id="edit-subtitle" type="text" class="w-full bg-[#F5EEDB] border-2 border-[#2D2936] rounded-lg px-2.5 py-1 outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-[#E8DEC3] border-2 border-[#2D2936] rounded-xl p-3 space-y-2">
+          <h3 class="font-pixel text-[10px] text-[#2D2936]">2. FOTOS Y RECUERDOS</h3>
+          <p class="text-base leading-snug">Sube tus fotos desde tu teléfono o PC. Se guardarán dentro del archivo HTML cuando lo exportes.</p>
+          <div class="flex flex-wrap gap-2">
+            <label class="pixel-btn bg-[#B8A8D8] px-3 py-1.5 font-pixel text-[9px] cursor-pointer">
+              + AÑADIR FOTOS
+              <input type="file" accept="image/*" multiple onchange="handlePhotoUpload(event)" class="hidden" />
+            </label>
+            <button onclick="closeModal('modal-editor'); openModal('modal-gallery');" class="pixel-btn bg-[#F5EEDB] px-3 py-1.5 font-pixel text-[9px]">
+              ADMINISTRAR GALERÍA
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[#98D1B8]/40 border-2 border-[#2D2936] rounded-xl p-3 space-y-2">
+          <h3 class="font-pixel text-[10px] text-[#2D2936]">3. GUARDAR Y COMPARTIR REGALO</h3>
+          <p class="text-base leading-snug">
+            Descarga tu página ya personalizada como un archivo único <strong>.html</strong> con todas tus fotos y notas incluidas para enviarlo por WhatsApp o subirlo gratis a internet.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="applyEditorForm()" class="pixel-btn bg-[#98D1B8] px-3 py-2 font-pixel text-[9px] sm:text-[10px]">
+              ✔ APLICAR CAMBIOS
+            </button>
+            <button onclick="exportStandaloneHTML()" class="pixel-btn bg-[#F28B9C] px-3 py-2 font-pixel text-[9px] sm:text-[10px]">
+              💾 DESCARGAR HTML LISTO
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA INTERACTIVA, ESTADO Y AUDIO SINTETIZADO                        -->
+  <!-- ===================================================================== -->
+  <script id="app-state-script">
+    // Ilustraciones SVG pixeladas en Data URI como recuerdos iniciales listos para usar o reemplazar
+    const DEFAULT_SVG_1 = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+        <rect width="320" height="240" fill="#98D1B8"/>
+        <rect x="0" y="170" width="320" height="70" fill="#F5EEDB"/>
+        <circle cx="65" cy="55" r="24" fill="#F7D97E"/>
+        <!-- Corazones pixel -->
+        <path d="M150 38h10v5h10v-5h10v15h-15v10h-10v-10h-15z" fill="#F28B9C"/>
+        <!-- Personaje 1 -->
+        <rect x="85" y="95" width="52" height="55" rx="8" fill="#2D2936"/>
+        <rect x="93" y="105" width="36" height="38" rx="4" fill="#F5EEDB"/>
+        <rect x="101" y="118" width="5" height="5" fill="#2D2936"/>
+        <rect x="116" y="118" width="5" height="5" fill="#2D2936"/>
+        <rect x="106" y="128" width="10" height="4" fill="#F28B9C"/>
+        <rect x="88" y="150" width="46" height="45" rx="6" fill="#B8A8D8"/>
+        <!-- Personaje 2 -->
+        <rect x="178" y="88" width="56" height="62" rx="10" fill="#2D2936"/>
+        <rect x="188" y="100" width="36" height="40" rx="4" fill="#F5EEDB"/>
+        <rect x="196" y="115" width="5" height="5" fill="#2D2936"/>
+        <rect x="211" y="115" width="5" height="5" fill="#2D2936"/>
+        <rect x="201" y="126" width="10" height="4" fill="#F28B9C"/>
+        <rect x="182" y="150" width="48" height="45" rx="6" fill="#F28B9C"/>
+        <text x="160" y="220" font-family="monospace" font-size="14" font-weight="bold" fill="#2D2936" text-anchor="middle">BESTIES &amp; LOVE Y2K ♥</text>
+      </svg>
+    `);
+
+    const DEFAULT_SVG_2 = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+        <rect width="320" height="240" fill="#B8A8D8"/>
+        <rect x="24" y="24" width="272" height="192" rx="14" fill="#F5EEDB" stroke="#2D2936" stroke-width="6"/>
+        <text x="160" y="75" font-family="monospace" font-size="18" font-weight="bold" fill="#D6687B" text-anchor="middle">★ LEVEL 99 LOVE ★</text>
+        <path d="M140 100h15v8h10v-8h15v22h-20v14h-10v-14h-20z" fill="#F28B9C" stroke="#2D2936" stroke-width="3"/>
+        <text x="160" y="168" font-family="monospace" font-size="13" font-weight="bold" fill="#2D2936" text-anchor="middle">SUBE TUS FOTOS EN "FOTOS"</text>
+        <text x="160" y="188" font-family="monospace" font-size="12" fill="#8F7DB3" text-anchor="middle">O EN "PERSONALIZAR" ✨</text>
+      </svg>
+    `);
+
+    // Estado por defecto (se reemplaza automáticamente al exportar HTML)
+    window.INITIAL_APP_STATE = {
+      title: "¡FELIZ ANIVERSARIO! ♥",
+      subtitle: "Toca los íconos de abajo para abrir tus cartitas, recuerdos y sorpresa especial ✨",
+      level: "LV 99",
+      days: "DAY 365+ ★",
+      speechPhrases: [
+        "¡TE QUIERO INFINITO! ^_^",
+        "ERES MI PERSONA FAVORITA ♥",
+        "¡FELIZ DÍA A NUESTRO AMOR! ✨",
+        "BESTIES & SOULMATES ★"
+      ],
+      speechIndex: 0,
+      heroIndex: 0,
+      photos: [
+        {
+          id: 1,
+          src: DEFAULT_SVG_1,
+          caption: "Nuestro momento favorito ♥"
+        },
+        {
+          id: 2,
+          src: DEFAULT_SVG_2,
+          caption: "¡Sube nuestras fotos aquí! 📸"
+        }
+      ],
+      notes: [
+        {
+          id: 101,
+          title: "CARTA #1: PARA TI ♥",
+          date: "DAY 01",
+          body: "Desde que llegaste a mi vida, cada día se siente como mi nivel favorito. Gracias por hacerme reír tanto, por ser mi compañero/a de aventuras y por cada momento inolvidable juntos. ¡Te quiero muchísimo!"
+        },
+        {
+          id: 102,
+          title: "CARTA #2: LO QUE AMO DE TI",
+          date: "LOVE ★",
+          body: "Amo tu sonrisa, tus ocurrencias, cómo me miras y la paz que siento cuando estamos juntos. No importa qué pase, siempre quiero seguir sumando días y recuerdos contigo."
+        },
+        {
+          id: 103,
+          title: "CARTA #3: NUESTRO FUTURO",
+          date: "LV 99",
+          body: "Por mil viajes más, mil cenas improvisadas, mil selfies haciendo muecas y toda una vida celebrando juntos. ¡Feliz celebración!"
+        }
+      ],
+      activeNoteId: 101,
+      couponTitle: "CENA ROMÁNTICA + MARATÓN DE PELIS",
+      couponDesc: "Incluye abrazos ilimitados, tu comida favorita y cero excusas. ¡Válido cuando tú quieras!",
+      couponRedeemed: false,
+      loveMeter: 40,
+      secretText: "Eres mi persona favorita en todo el universo. Gracias por cada risa, cada locura y cada momento juntos. ♥"
+    };
+  </script>
+
+  <script>
+    let appState = JSON.parse(JSON.stringify(window.INITIAL_APP_STATE));
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // -----------------------------------------------------------------------
+    // SINTETIZADOR RETRO WEB AUDIO API (SIN ARCHIVOS EXTERNOS)
+    // -----------------------------------------------------------------------
+    function playBeep(freq = 587.33, duration = 0.09, type = 'square') {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Ignorar si el navegador bloquea audio antes de interacción
+      }
+    }
+
+    function playMelody(notes) {
+      if (!soundEnabled) return;
+      notes.forEach((n, idx) => {
+        setTimeout(() => playBeep(n.f, n.d || 0.1, 'square'), idx * 95);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playBeep(784, 0.1);
+      showToast(soundEnabled ? 'Sonido retro activado' : 'Sonido silenciado');
+    }
+
+    // -----------------------------------------------------------------------
+    // RENDERIZADO DE INTERFAZ
+    // -----------------------------------------------------------------------
+    function renderAll() {
+      document.getElementById('main-title-display').textContent = appState.title;
+      document.getElementById('subtitle-display').textContent = appState.subtitle;
+      document.getElementById('hud-level').textContent = appState.level;
+      document.getElementById('hud-days').textContent = appState.days;
+      document.getElementById('speech-text').textContent = appState.speechPhrases[appState.speechIndex] || "¡TE QUIERO! ^_^";
+
+      // Foto central
+      if (appState.photos.length === 0) {
+        appState.photos.push({ id: Date.now(), src: DEFAULT_SVG_1, caption: "Nuestro recuerdo ♥" });
+      }
+      if (appState.heroIndex >= appState.photos.length) appState.heroIndex = 0;
+      const currentPhoto = appState.photos[appState.heroIndex];
+      document.getElementById('hero-photo').src = currentPhoto.src;
+      document.getElementById('hero-caption').textContent = currentPhoto.caption;
+
+      // Cupón
+      document.getElementById('coupon-title-display').textContent = appState.couponTitle;
+      document.getElementById('coupon-desc-display').textContent = appState.couponDesc;
+      const badge = document.getElementById('coupon-status-badge');
+      const btnRedeem = document.getElementById('btn-redeem-coupon');
+      if (appState.couponRedeemed) {
+        badge.textContent = "★ CANJEADO ♥";
+        badge.className = "text-[#D6687B]";
+        btnRedeem.textContent = "✔ ¡CUPÓN CANJEADO CON AMOR!";
+      } else {
+        badge.textContent = "DISPONIBLE";
+        badge.className = "text-[#68A88D]";
+        btnRedeem.textContent = "✨ CANJEAR CUPÓN AHORA ✨";
+      }
+
+      // Medidor secreto
+      updateLoveMeterUI();
+      document.getElementById('secret-text-display').textContent = appState.secretText;
+
+      // Notas y Galería
+      renderNotesModal();
+      renderGalleryModal();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      document.getElementById('hud-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // ACCIONES INTERACTIVAS EN PANTALLA
+    // -----------------------------------------------------------------------
+    function cycleSpeechBubble() {
+      appState.speechIndex = (appState.speechIndex + 1) % appState.speechPhrases.length;
+      document.getElementById('speech-text').textContent = appState.speechPhrases[appState.speechIndex];
+      playBeep(659.25, 0.08);
+    }
+
+    function prevHeroPhoto() {
+      appState.heroIndex = (appState.heroIndex - 1 + appState.photos.length) % appState.photos.length;
+      renderAll();
+    }
+
+    function nextHeroPhoto() {
+      appState.heroIndex = (appState.heroIndex + 1) % appState.photos.length;
+      renderAll();
+    }
+
+    function petAction(type) {
+      const statusEl = document.getElementById('hud-status');
+      if (type === 'heart') {
+        statusEl.textContent = "IN LOVE! ♥_♥";
+        playMelody([{ f: 523, d: 0.08 }, { f: 659, d: 0.08 }, { f: 784, d: 0.14 }]);
+        triggerConfettiBurst(28);
+      } else if (type === 'star') {
+        statusEl.textContent = "SPARKLE! ★_★";
+        playMelody([{ f: 784, d: 0.07 }, { f: 987, d: 0.07 }, { f: 1174, d: 0.14 }]);
+        triggerConfettiBurst(25);
+      }
+      setTimeout(() => {
+        statusEl.textContent = "HAPPY! ^_^";
+      }, 2500);
+    }
+
+    function saveInlineTitle(el) {
+      appState.title = el.textContent.trim() || "¡FELIZ DÍA! ♥";
+      showToast("Título actualizado");
+    }
+
+    function saveInlineSubtitle(el) {
+      appState.subtitle = el.textContent.trim();
+      showToast("Dedicatoria actualizada");
+    }
+
+    // -----------------------------------------------------------------------
+    // GESTIÓN DE MODALES (POP-UPS)
+    // -----------------------------------------------------------------------
+    function openModal(id) {
+      playMelody([{ f: 523.25, d: 0.06 }, { f: 783.99, d: 0.09 }]);
+      if (id === 'modal-editor') {
+        document.getElementById('edit-title').value = appState.title;
+        document.getElementById('edit-level').value = appState.level;
+        document.getElementById('edit-days').value = appState.days;
+        document.getElementById('edit-speech').value = appState.speechPhrases[appState.speechIndex] || "";
+        document.getElementById('edit-subtitle').value = appState.subtitle;
+      }
+      const modal = document.getElementById(id);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      playBeep(440, 0.06);
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Cerrar modal al hacer clic fuera del cuadro
+    document.querySelectorAll('[id^="modal-"]').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          closeModal(overlay.id);
+        }
+      });
+    });
+
+    // -----------------------------------------------------------------------
+    // POP-UP 1: NOTAS & ESCRITOS
+    // -----------------------------------------------------------------------
+    function renderNotesModal() {
+      const tabsContainer = document.getElementById('notes-tabs');
+      tabsContainer.innerHTML = '';
+
+      if (!appState.notes.length) {
+        appState.notes.push({
+          id: Date.now(),
+          title: "NOTA #1 ♥",
+          date: "HOY",
+          body: "Escribe aquí un mensaje inolvidable..."
+        });
+      }
+
+      if (!appState.notes.some(n => n.id === appState.activeNoteId)) {
+        appState.activeNoteId = appState.notes[0].id;
+      }
+
+      appState.notes.forEach((note, idx) => {
+        const isActive = note.id === appState.activeNoteId;
+        const btn = document.createElement('button');
+        btn.className = `pixel-btn px-2.5 py-1 font-pixel text-[8px] sm:text-[9px] ${isActive ? 'bg-[#F28B9C] text-[#2D2936]' : 'bg-[#F5EEDB] text-[#2D2936]'}`;
+        btn.textContent = `💌 #${idx + 1}`;
+        btn.onclick = () => {
+          appState.activeNoteId = note.id;
+          playBeep(620, 0.06);
+          renderNotesModal();
+        };
+        tabsContainer.appendChild(btn);
+      });
+
+      const activeNote = appState.notes.find(n => n.id === appState.activeNoteId);
+      document.getElementById('active-note-title').value = activeNote.title;
+      document.getElementById('active-note-date').textContent = activeNote.date;
+      document.getElementById('active-note-body').value = activeNote.body;
+    }
+
+    function updateActiveNote() {
+      const activeNote = appState.notes.find(n => n.id === appState.activeNoteId);
+      if (!activeNote) return;
+      activeNote.title = document.getElementById('active-note-title').value;
+      activeNote.body = document.getElementById('active-note-body').value;
+      showToast("Nota guardada");
+    }
+
+    function addNewNote() {
+      const newId = Date.now();
+      appState.notes.push({
+        id: newId,
+        title: `NOTA #${appState.notes.length + 1} ♥`,
+        date: "NEW ★",
+        body: "Escribe aquí otro recuerdo o razón por la que te quiero..."
+      });
+      appState.activeNoteId = newId;
+      playMelody([{ f: 587, d: 0.07 }, { f: 880, d: 0.1 }]);
+      renderNotesModal();
+    }
+
+    function deleteActiveNote() {
+      if (appState.notes.length <= 1) {
+        showToast("Debe quedar al menos 1 nota");
+        return;
+      }
+      appState.notes = appState.notes.filter(n => n.id !== appState.activeNoteId);
+      appState.activeNoteId = appState.notes[0].id;
+      playBeep(330, 0.08);
+      renderNotesModal();
+    }
+
+    // -----------------------------------------------------------------------
+    // POP-UP 2: GALERÍA DE RECUERDOS & CARGA DE FOTOS
+    // -----------------------------------------------------------------------
+    function renderGalleryModal() {
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = '';
+
+      appState.photos.forEach((photo, idx) => {
+        const card = document.createElement('div');
+        card.className = "bg-[#F5EEDB] border-3 border-[#2D2936] rounded-xl p-2.5 shadow-[4px_4px_0_#2D2936] flex flex-col gap-2";
+
+        card.innerHTML = `
+          <div class="lcd-photo-frame aspect-[4/3] w-full">
+            <img src="${photo.src}" alt="Recuerdo ${idx + 1}" class="w-full h-full object-cover" />
+          </div>
+          <input type="text"
+                 value="${photo.caption.replace(/"/g, '&quot;')}"
+                 onchange="updatePhotoCaption(${photo.id}, this.value)"
+                 class="w-full bg-[#E8DEC3] border-2 border-[#2D2936] rounded-lg px-2 py-1 font-vt text-lg text-[#2D2936] outline-none"
+                 placeholder="Pie de foto..." />
+          <div class="flex items-center justify-between gap-1.5">
+            <button onclick="setAsHeroPhoto(${idx})" class="pixel-btn bg-[#98D1B8] px-2 py-1 font-pixel text-[8px] flex-1">
+              ★ PONER EN PORTADA
+            </button>
+            <button onclick="deletePhoto(${photo.id})" class="pixel-btn bg-[#F28B9C] px-2 py-1 font-pixel text-[8px]" title="Eliminar foto">
+              🗑️
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function updatePhotoCaption(id, newCaption) {
+      const photo = appState.photos.find(p => p.id === id);
+      if (photo) {
+        photo.caption = newCaption;
+        renderAll();
+        showToast("Pie de foto actualizado");
+      }
+    }
+
+    function setAsHeroPhoto(index) {
+      appState.heroIndex = index;
+      renderAll();
+      playMelody([{ f: 659, d: 0.07 }, { f: 880, d: 0.1 }]);
+      showToast("¡Foto puesta en portada!");
+    }
+
+    function deletePhoto(id) {
+      if (appState.photos.length <= 1) {
+        showToast("Debe haber al menos 1 foto");
+        return;
+      }
+      appState.photos = appState.photos.filter(p => p.id !== id);
+      if (appState.heroIndex >= appState.photos.length) appState.heroIndex = 0;
+      renderAll();
+      showToast("Foto eliminada");
+    }
+
+    // Comprime ligeramente las imágenes subidas para que el HTML exportado sea ligero y rápido en WhatsApp
+    function handlePhotoUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.84);
+
+            appState.photos.push({
+              id: Date.now() + Math.random(),
+              src: compressedDataUrl,
+              caption: file.name.replace(/\.[^/.]+$/, "") || "Nuestro recuerdo ♥"
+            });
+            appState.heroIndex = appState.photos.length - 1;
+            renderAll();
+            playMelody([{ f: 523, d: 0.07 }, { f: 659, d: 0.07 }, { f: 1046, d: 0.12 }]);
+            showToast("¡Foto añadida!");
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    // -----------------------------------------------------------------------
+    // POP-UP 3 & 4: CUPÓN Y MEDIDOR SECRETO
+    // -----------------------------------------------------------------------
+    function saveCouponText() {
+      appState.couponTitle = document.getElementById('coupon-title-display').textContent.trim();
+      appState.couponDesc = document.getElementById('coupon-desc-display').textContent.trim();
+    }
+
+    function redeemCoupon() {
+      appState.couponRedeemed = true;
+      renderAll();
+      playMelody([
+        { f: 523.25, d: 0.09 },
+        { f: 659.25, d: 0.09 },
+        { f: 783.99, d: 0.09 },
+        { f: 1046.50, d: 0.22 }
+      ]);
+      triggerConfettiBurst(85);
+      showToast("¡Cupón canjeado! Captura pantalla ♥");
+    }
+
+    function boostLoveMeter() {
+      appState.loveMeter = Math.min(100, appState.loveMeter + 20);
+      playBeep(400 + appState.loveMeter * 5, 0.09);
+      updateLoveMeterUI();
+      if (appState.loveMeter >= 100) {
+        triggerConfettiBurst(70);
+        playMelody([{ f: 659, d: 0.08 }, { f: 784, d: 0.08 }, { f: 1046, d: 0.18 }]);
+      }
+    }
+
+    function updateLoveMeterUI() {
+      const bar = document.getElementById('love-meter-bar');
+      const secretBox = document.getElementById('secret-message-box');
+      bar.style.width = `${appState.loveMeter}%`;
+      bar.textContent = `${appState.loveMeter}%`;
+      if (appState.loveMeter >= 100) {
+        secretBox.classList.remove('hidden');
+      }
+    }
+
+    function saveSecretText() {
+      appState.secretText = document.getElementById('secret-text-display').textContent.trim();
+    }
+
+    // -----------------------------------------------------------------------
+    // POP-UP 5: APLICAR EDICIÓN Y EXPORTAR HTML AUTOCONTENIDO
+    // -----------------------------------------------------------------------
+    function applyEditorForm() {
+      appState.title = document.getElementById('edit-title').value.trim() || "¡FELIZ DÍA! ♥";
+      appState.level = document.getElementById('edit-level').value.trim() || "LV 99";
+      appState.days = document.getElementById('edit-days').value.trim() || "DAY 365";
+      const sp = document.getElementById('edit-speech').value.trim();
+      if (sp) {
+        appState.speechPhrases[appState.speechIndex] = sp;
+      }
+      appState.subtitle = document.getElementById('edit-subtitle').value.trim();
+      renderAll();
+      closeModal('modal-editor');
+      triggerConfettiBurst(45);
+      showToast("¡Cambios aplicados!");
+    }
+
+    function exportStandaloneHTML() {
+      // Asegurar que los últimos cambios del formulario estén guardados si el modal está abierto
+      if (!document.getElementById('modal-editor').classList.contains('hidden')) {
+        appState.title = document.getElementById('edit-title').value.trim() || appState.title;
+        appState.level = document.getElementById('edit-level').value.trim() || appState.level;
+        appState.days = document.getElementById('edit-days').value.trim() || appState.days;
+        const sp = document.getElementById('edit-speech').value.trim();
+        if (sp) appState.speechPhrases[appState.speechIndex] = sp;
+        appState.subtitle = document.getElementById('edit-subtitle').value.trim();
+      }
+
+      // Clonar el documento actual e inyectar el estado actualizado en INITIAL_APP_STATE
+      const docClone = document.documentElement.cloneNode(true);
+
+      // Limpiar cualquier modal abierto en el clon
+      docClone.querySelectorAll('[id^="modal-"]').forEach(m => {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      const stateScript = docClone.querySelector('#app-state-script');
+      if (stateScript) {
+        stateScript.textContent = `window.INITIAL_APP_STATE = ${JSON.stringify(appState)};`;
+      }
+
+      const finalHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+      const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'regalo_y2k_virtual_pet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      playMelody([{ f: 523, d: 0.08 }, { f: 659, d: 0.08 }, { f: 784, d: 0.08 }, { f: 1046, d: 0.16 }]);
+      showToast("¡Archivo HTML descargado!");
+    }
+
+    // -----------------------------------------------------------------------
+    // NOTIFICACIÓN TOAST Y CONFETI PIXELADO
+    // -----------------------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('retro-toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+    let animRunning = false;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function triggerConfettiBurst(count = 55) {
+      playMelody([{ f: 587.33, d: 0.06 }, { f: 880, d: 0.1 }]);
+      const colors = ['#F28B9C', '#98D1B8', '#B8A8D8', '#F7D97E', '#2D2936'];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -Math.random() * 10 - 3,
+          size: Math.floor(Math.random() * 6) + 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          isHeart: Math.random() > 0.55,
+          life: 110 + Math.random() * 40
+        });
+      }
+      if (!animRunning) {
+        animRunning = true;
+        requestAnimationFrame(updateConfetti);
+      }
+    }
+
+    function drawPixelHeart(ctx, x, y, size, color) {
+      ctx.fillStyle = color;
+      const s = size / 5;
+      ctx.fillRect(x + s, y, s, s);
+      ctx.fillRect(x + 3 * s, y, s, s);
+      ctx.fillRect(x, y + s, 5 * s, 2 * s);
+      ctx.fillRect(x + s, y + 3 * s, 3 * s, s);
+      ctx.fillRect(x + 2 * s, y + 4 * s, s, s);
+    }
+
+    function updateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28; // gravedad
+        p.vx *= 0.99;
+        p.life -= 1;
+
+        if (p.isHeart) {
+          drawPixelHeart(cCtx, p.x, p.y, p.size * 1.4, p.color);
+        } else {
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        }
+      });
+
+      particles = particles.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
+      if (particles.length > 0) {
+        requestAnimationFrame(updateConfetti);
+      } else {
+        animRunning = false;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 15000);
+      renderAll();
+    });
+  </script>
+</body>
+</html>
