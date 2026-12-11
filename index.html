@@ -671,6 +671,9 @@
             <button onclick="exportStandaloneHTML()" class="pixel-btn bg-[#F28B9C] px-3 py-2 font-pixel text-[9px] sm:text-[10px]">
               💾 DESCARGAR HTML LISTO
             </button>
+            <button onclick="resetLocalStorageState()" class="pixel-btn bg-[#F5EEDB] hover:bg-[#F7D97E] px-2.5 py-2 font-pixel text-[8px] sm:text-[9px]" title="Borra los cambios guardados en este navegador y vuelve al estado base del archivo">
+              🔄 RESTAURAR FÁBRICA
+            </button>
           </div>
         </div>
       </div>
@@ -678,7 +681,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LÓGICA INTERACTIVA, ESTADO Y AUDIO SINTETIZADO                        -->
+  <!-- LÓGICA INTERACTIVA, PERSISTENCIA (INDEXEDDB + LOCALSTORAGE) Y AUDIO   -->
   <!-- ===================================================================== -->
   <script id="app-state-script">
     // Ilustraciones SVG pixeladas en Data URI como recuerdos iniciales listos para usar o reemplazar
@@ -777,6 +780,174 @@
     let appState = JSON.parse(JSON.stringify(window.INITIAL_APP_STATE));
     let soundEnabled = true;
     let audioCtx = null;
+
+    // -----------------------------------------------------------------------
+    // PERSISTENCIA AUTOMÁTICA (INDEXEDDB + LOCALSTORAGE CON FUSIÓN DE ESTADO)
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'y2k_virtual_pet_state_v1';
+    const IDB_NAME = 'Y2KVirtualPetDB';
+    const IDB_STORE = 'appStateStore';
+
+    // Calcula una huella única del estado base embebido en el archivo HTML
+    // para distinguir entre el archivo genérico y un archivo ya exportado con fotos
+    function computeBaseSignature(state) {
+      try {
+        const raw = JSON.stringify({
+          title: state.title,
+          photosCount: (state.photos || []).length,
+          firstPhotoHead: (state.photos && state.photos[0] ? state.photos[0].src.slice(0, 120) : ''),
+          notesCount: (state.notes || []).length
+        });
+        let hash = 0;
+        for (let i = 0; i < raw.length; i++) {
+          hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+          hash |= 0;
+        }
+        return String(hash);
+      } catch (e) {
+        return 'default';
+      }
+    }
+
+    const BASE_STATE_SIGNATURE = computeBaseSignature(window.INITIAL_APP_STATE);
+
+    function openAppDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB no soportado'));
+          return;
+        }
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveToIndexedDB(payload) {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(payload, STORAGE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadFromIndexedDB() {
+      const db = await openAppDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+        req.onsuccess = (e) => resolve(e.target.result || null);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function clearIndexedDB() {
+      try {
+        const db = await openAppDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(STORAGE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      } catch (e) {
+        // Ignorar errores de limpieza en IndexedDB
+      }
+    }
+
+    // Guarda el estado actual en IndexedDB (alta capacidad para fotos) y localStorage
+    async function persistState() {
+      const payload = {
+        signature: BASE_STATE_SIGNATURE,
+        updatedAt: Date.now(),
+        data: appState
+      };
+
+      try {
+        await saveToIndexedDB(payload);
+      } catch (e) {
+        // Si IndexedDB falla, continuamos con localStorage
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Si localStorage excede su cuota (~5MB) por muchas fotos, IndexedDB ya respaldó el estado completo;
+        // guardamos al menos la versión ligera de metadatos en localStorage para evitar errores
+        try {
+          const lightState = JSON.parse(JSON.stringify(appState));
+          lightState.photos = lightState.photos.map(p => ({
+            ...p,
+            src: p.src.length > 50000 ? '' : p.src
+          }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            signature: BASE_STATE_SIGNATURE,
+            updatedAt: payload.updatedAt,
+            data: lightState,
+            idbBacked: true
+          }));
+        } catch (innerErr) {
+          // Manejo seguro si el navegador bloquea el almacenamiento
+        }
+      }
+    }
+
+    // Carga y fusiona INITIAL_APP_STATE con los datos persistidos en el navegador
+    async function hydratePersistedState() {
+      let savedRecord = null;
+
+      try {
+        savedRecord = await loadFromIndexedDB();
+      } catch (e) {
+        savedRecord = null;
+      }
+
+      if (!savedRecord) {
+        try {
+          const rawLS = localStorage.getItem(STORAGE_KEY);
+          if (rawLS) {
+            const parsedLS = JSON.parse(rawLS);
+            if (!parsedLS.idbBacked) {
+              savedRecord = parsedLS;
+            }
+          }
+        } catch (e) {
+          savedRecord = null;
+        }
+      }
+
+      // Si hay datos guardados correspondientes a esta versión base del archivo, los fusionamos
+      if (savedRecord && savedRecord.data && savedRecord.signature === BASE_STATE_SIGNATURE) {
+        const baseClone = JSON.parse(JSON.stringify(window.INITIAL_APP_STATE));
+        appState = Object.assign({}, baseClone, savedRecord.data);
+      } else {
+        // Si es un archivo HTML recién exportado con nuevas fotos o la primera visita, usamos INITIAL_APP_STATE
+        appState = JSON.parse(JSON.stringify(window.INITIAL_APP_STATE));
+        await persistState();
+      }
+    }
+
+    // Restaura el estado original embebido en el archivo HTML limpiando la caché local
+    async function resetLocalStorageState() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      await clearIndexedDB();
+      appState = JSON.parse(JSON.stringify(window.INITIAL_APP_STATE));
+      await persistState();
+      renderAll();
+      closeModal('modal-editor');
+      playMelody([{ f: 440, d: 0.08 }, { f: 523, d: 0.12 }]);
+      showToast("Estado original restaurado ✔");
+    }
 
     // -----------------------------------------------------------------------
     // SINTETIZADOR RETRO WEB AUDIO API (SIN ARCHIVOS EXTERNOS)
@@ -878,16 +1049,19 @@
       appState.speechIndex = (appState.speechIndex + 1) % appState.speechPhrases.length;
       document.getElementById('speech-text').textContent = appState.speechPhrases[appState.speechIndex];
       playBeep(659.25, 0.08);
+      persistState();
     }
 
     function prevHeroPhoto() {
       appState.heroIndex = (appState.heroIndex - 1 + appState.photos.length) % appState.photos.length;
       renderAll();
+      persistState();
     }
 
     function nextHeroPhoto() {
       appState.heroIndex = (appState.heroIndex + 1) % appState.photos.length;
       renderAll();
+      persistState();
     }
 
     function petAction(type) {
@@ -908,11 +1082,13 @@
 
     function saveInlineTitle(el) {
       appState.title = el.textContent.trim() || "¡FELIZ DÍA! ♥";
+      persistState();
       showToast("Título actualizado");
     }
 
     function saveInlineSubtitle(el) {
       appState.subtitle = el.textContent.trim();
+      persistState();
       showToast("Dedicatoria actualizada");
     }
 
@@ -977,6 +1153,7 @@
         btn.onclick = () => {
           appState.activeNoteId = note.id;
           playBeep(620, 0.06);
+          persistState();
           renderNotesModal();
         };
         tabsContainer.appendChild(btn);
@@ -993,6 +1170,7 @@
       if (!activeNote) return;
       activeNote.title = document.getElementById('active-note-title').value;
       activeNote.body = document.getElementById('active-note-body').value;
+      persistState();
       showToast("Nota guardada");
     }
 
@@ -1006,6 +1184,7 @@
       });
       appState.activeNoteId = newId;
       playMelody([{ f: 587, d: 0.07 }, { f: 880, d: 0.1 }]);
+      persistState();
       renderNotesModal();
     }
 
@@ -1017,6 +1196,7 @@
       appState.notes = appState.notes.filter(n => n.id !== appState.activeNoteId);
       appState.activeNoteId = appState.notes[0].id;
       playBeep(330, 0.08);
+      persistState();
       renderNotesModal();
     }
 
@@ -1058,6 +1238,7 @@
       if (photo) {
         photo.caption = newCaption;
         renderAll();
+        persistState();
         showToast("Pie de foto actualizado");
       }
     }
@@ -1065,6 +1246,7 @@
     function setAsHeroPhoto(index) {
       appState.heroIndex = index;
       renderAll();
+      persistState();
       playMelody([{ f: 659, d: 0.07 }, { f: 880, d: 0.1 }]);
       showToast("¡Foto puesta en portada!");
     }
@@ -1077,10 +1259,11 @@
       appState.photos = appState.photos.filter(p => p.id !== id);
       if (appState.heroIndex >= appState.photos.length) appState.heroIndex = 0;
       renderAll();
+      persistState();
       showToast("Foto eliminada");
     }
 
-    // Comprime ligeramente las imágenes subidas para que el HTML exportado sea ligero y rápido en WhatsApp
+    // Comprime las imágenes subidas para que persistan rápido y el HTML exportado sea ligero
     function handlePhotoUpload(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
@@ -1089,9 +1272,9 @@
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
-          img.onload = () => {
+          img.onload = async () => {
             const canvas = document.createElement('canvas');
-            const maxDim = 900;
+            const maxDim = 820;
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
@@ -1107,7 +1290,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.84);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.80);
 
             appState.photos.push({
               id: Date.now() + Math.random(),
@@ -1116,8 +1299,9 @@
             });
             appState.heroIndex = appState.photos.length - 1;
             renderAll();
+            await persistState();
             playMelody([{ f: 523, d: 0.07 }, { f: 659, d: 0.07 }, { f: 1046, d: 0.12 }]);
-            showToast("¡Foto añadida!");
+            showToast("¡Foto guardada automáticamente!");
           };
           img.src = e.target.result;
         };
@@ -1132,11 +1316,13 @@
     function saveCouponText() {
       appState.couponTitle = document.getElementById('coupon-title-display').textContent.trim();
       appState.couponDesc = document.getElementById('coupon-desc-display').textContent.trim();
+      persistState();
     }
 
     function redeemCoupon() {
       appState.couponRedeemed = true;
       renderAll();
+      persistState();
       playMelody([
         { f: 523.25, d: 0.09 },
         { f: 659.25, d: 0.09 },
@@ -1151,6 +1337,7 @@
       appState.loveMeter = Math.min(100, appState.loveMeter + 20);
       playBeep(400 + appState.loveMeter * 5, 0.09);
       updateLoveMeterUI();
+      persistState();
       if (appState.loveMeter >= 100) {
         triggerConfettiBurst(70);
         playMelody([{ f: 659, d: 0.08 }, { f: 784, d: 0.08 }, { f: 1046, d: 0.18 }]);
@@ -1164,11 +1351,14 @@
       bar.textContent = `${appState.loveMeter}%`;
       if (appState.loveMeter >= 100) {
         secretBox.classList.remove('hidden');
+      } else {
+        secretBox.classList.add('hidden');
       }
     }
 
     function saveSecretText() {
       appState.secretText = document.getElementById('secret-text-display').textContent.trim();
+      persistState();
     }
 
     // -----------------------------------------------------------------------
@@ -1184,9 +1374,10 @@
       }
       appState.subtitle = document.getElementById('edit-subtitle').value.trim();
       renderAll();
+      persistState();
       closeModal('modal-editor');
       triggerConfettiBurst(45);
-      showToast("¡Cambios aplicados!");
+      showToast("¡Cambios aplicados y guardados!");
     }
 
     function exportStandaloneHTML() {
@@ -1200,14 +1391,18 @@
         appState.subtitle = document.getElementById('edit-subtitle').value.trim();
       }
 
+      persistState();
+
       // Clonar el documento actual e inyectar el estado actualizado en INITIAL_APP_STATE
       const docClone = document.documentElement.cloneNode(true);
 
-      // Limpiar cualquier modal abierto en el clon
+      // Limpiar cualquier modal o toast abierto en el clon
       docClone.querySelectorAll('[id^="modal-"]').forEach(m => {
         m.classList.add('hidden');
         m.classList.remove('flex');
       });
+      const toastClone = docClone.querySelector('#retro-toast');
+      if (toastClone) toastClone.classList.add('hidden');
 
       const stateScript = docClone.querySelector('#app-state-script');
       if (stateScript) {
@@ -1227,7 +1422,7 @@
       URL.revokeObjectURL(url);
 
       playMelody([{ f: 523, d: 0.08 }, { f: 659, d: 0.08 }, { f: 784, d: 0.08 }, { f: 1046, d: 0.16 }]);
-      showToast("¡Archivo HTML descargado!");
+      showToast("¡Archivo HTML descargado con tus fotos!");
     }
 
     // -----------------------------------------------------------------------
@@ -1314,9 +1509,10 @@
     }
 
     // Inicialización al cargar
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       updateClock();
       setInterval(updateClock, 15000);
+      await hydratePersistedState();
       renderAll();
     });
   </script>
